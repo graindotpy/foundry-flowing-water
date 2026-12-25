@@ -1,0 +1,27 @@
+{
+  "GSFW": {
+    "Settings": {
+      "Motion": {
+        "Name": "Moving water",
+        "Hint": "How smoothly water moves on your own screen. Choose Light if your computer struggles, or Off to see the still map.",
+        "off": "Off", "light": "Light", "normal": "Normal", "smooth": "Smooth"
+      }
+    },
+    "Tile": {
+      "Title": "Flowing water",
+      "Hint": "How the water in this tile looks. 1 is normal.",
+      "speed": "Speed", "shine": "Streaks of light", "foam": "Foam at the banks"
+    },
+    "Problem": {
+      "NoSuchScene": "There is no scene called \"{scene}\".",
+      "SameScene": "Several scenes are called \"{scene}\". Use one of these ids: {ids}.",
+      "NoPicture": "{scene} has no still picture as its map, so there is no water to cut out.",
+      "NotAllowed": "Only a GM who may upload files and change scenes can do this.",
+      "NoUpload": "Foundry couldn't save the picture of \"{name}\"."
+    },
+    "Warning": {
+      "Little": "\"{name}\": only {share}% of the outline has the colour of water. Is it in the right place?",
+      "Dry": "\"{name}\": only {share}% of the line of its flow lies in water that moves. Does the line lie in the water, and is the outline whole, also under bridges?"
+    }
+  }
+}

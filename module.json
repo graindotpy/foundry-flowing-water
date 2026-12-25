@@ -1,0 +1,13 @@
+{
+  "id": "grainserver-flowing-water",
+  "title": "[Grainserver] Flowing Water",
+  "description": "Makes the water that is painted on a map move: rivers flow around their bends and rocks, and ponds and harbours ripple.",
+  "version": "0.1.0",
+  "authors": [{ "name": "graindotpy" }],
+  "compatibility": { "minimum": "13", "verified": "14.371", "maximum": "14" },
+  "esmodules": ["scripts/main.mjs"],
+  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
+  "url": "https://github.com/graindotpy/foundry-flowing-water",
+  "manifest": "https://github.com/graindotpy/foundry-flowing-water/releases/latest/download/module.json",
+  "download": "https://github.com/graindotpy/foundry-flowing-water/releases/latest/download/grainserver-flowing-water.zip"
+}
