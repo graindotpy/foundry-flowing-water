@@ -5,7 +5,7 @@
  */
 import { fillOutlines } from "./flow.mjs";
 
-/** The colour of a pixel without its brightness: how red rather than green, and how yellow rather than blue it is (CIE Lab). */
+/** The colour of a pixel: how red rather than green, how yellow rather than blue, and how bright it is (CIE Lab). */
 const LINEAR = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2);
 const CURVE = Float32Array.from({ length: 4097 }, (_, i) => (i / 4096 > 0.008856) ? Math.cbrt(i / 4096) : (7.787 * (i / 4096)) + (16 / 116));
 function hue(data, i) {
@@ -13,7 +13,7 @@ function hue(data, i) {
   const x = CURVE[Math.min(4096, Math.round(4096 * (((0.4124 * r) + (0.3576 * g) + (0.1805 * b)) / 0.9505)))];
   const y = CURVE[Math.min(4096, Math.round(4096 * ((0.2126 * r) + (0.7152 * g) + (0.0722 * b))))];
   const z = CURVE[Math.min(4096, Math.round(4096 * (((0.0193 * r) + (0.1192 * g) + (0.9505 * b)) / 1.089)))];
-  return [500 * (x - y), 200 * (y - z)];
+  return [500 * (x - y), 200 * (y - z), (116 * y) - 16];
 }
 
 /** The colour that most of the water has: the fullest spot of a map of all hues, where strong colours count for more. */
@@ -85,18 +85,21 @@ export function cutWater(data, width, height, { outline, over = [], pick = true 
   let mask = inside.map(value => 255 * value);
   const [a0, b0] = pick ? findWaterColour(data, inside) : [0, 0], strong = Math.hypot(a0, b0);
   if ( strong >= 5 ) {
-    const x = a0 / strong, y = b0 / strong;
+    const x = a0 / strong, y = b0 / strong, other = new Uint8Array(inside.length);
     for ( let i = 0; i < inside.length; i++ ) {
       if ( !inside[i] ) continue;
-      const [a, b] = hue(data, 4 * i), along = ((a * x) + (b * y)) / strong, aside = Math.abs((a * y) - (b * x)) / strong;
+      const [a, b, bright] = hue(data, 4 * i), along = ((a * x) + (b * y)) / strong, aside = Math.abs((a * y) - (b * x)) / strong;
       mask[i] = 255 * smoothstep(0.18, 0.4, along) * (1 - smoothstep(0.75, 1.15, aside / Math.max(0.6, along)));
+      // Surely something else, however thin it is: ink, or another colour, such as that of a leaf.
+      const off = strong * Math.max(aside, -along);
+      other[i] = (255 - mask[i]) * Math.max(smoothstep(4, 9, off), 1 - smoothstep(12, 22, bright));
     }
-    // Thin lines count as water: strokes on it are too pale to tell, and so are the lines of what lies under it. After that
-    // small specks go: they are shiny spots on something else.
+    // Other thin lines count as water: strokes on it are too pale to tell, and so are the lines of what lies under it. After
+    // that small specks go: they are shiny spots on something else.
     const thin = Math.max(1, Math.round(0.035 * pixels));
     mask = reach(reach(mask, width, height, thin, true), width, height, thin, false);
     mask = reach(reach(mask, width, height, thin, false), width, height, thin, true);
-    for ( let i = 0; i < mask.length; i++ ) mask[i] *= inside[i];
+    for ( let i = 0; i < mask.length; i++ ) mask[i] *= inside[i] * (1 - (other[i] / 255));
   }
   mask = soften(mask, width, height);
   let water = 0;

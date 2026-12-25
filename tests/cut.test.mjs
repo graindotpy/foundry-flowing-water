@@ -26,11 +26,13 @@ test("only the water inside the outline stays, without what lies over it", () =>
   assert.ok((share > 0.65) && (share < 0.8), String(share));
 });
 
-test("thin lines on the water count as water", () => {
-  const data = paint((x, y) => (Math.abs(x - 2) < 0.04) ? INK : (Math.abs(y - 1) < 0.04) ? [225, 240, 235] : WATER);
+test("pale strokes count as water, but thin leaves and ink don't", () => {
+  const data = paint((x, y) => (Math.abs(x - 2) < 0.04) ? [58, 96, 104] : (Math.abs(y - 1) < 0.04) ? [225, 240, 235] : (Math.abs(x - 3) < 0.04) ? LEAF : (Math.abs(x - 2.5) < 0.04) ? INK : WATER);
   cutWater(data, SIZE, SIZE, { outline }, PIXELS);
   assert.ok(alphaAt(data, 2, 2.5) > 240);
   assert.ok(alphaAt(data, 1, 1) > 240);
+  assert.ok(alphaAt(data, 3, 2.5) < 130, String(alphaAt(data, 3, 2.5)));
+  assert.ok(alphaAt(data, 2.5, 2.5) < 130);
 });
 
 test("things can be named, and their colour can be left out of it", () => {

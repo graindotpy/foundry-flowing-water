@@ -126,8 +126,9 @@ async function upload(scene, { name, blob }) {
   const Picker = foundry.applications.apps.FilePicker.implementation, folder = `worlds/${game.world.id}/flowing-water`;
   try { await Picker.createDirectory("data", folder, {}); }
   catch { /* It is there already, or the upload fails. */ }
-  // A new name each time, because browsers hold on to pictures that they know.
-  const file = new File([blob], `${scene.id}-${name.slugify({ strict: true }) || "water"}-${foundry.utils.randomID(6)}.webp`, { type: "image/webp" });
+  // A new name each time, because browsers hold on to pictures that they know. The scene's id isn't in it: a tool that copies
+  // scenes with their files can replace that everywhere, also in the name.
+  const file = new File([blob], `${scene.name.slugify({ strict: true }) || "scene"}-${name.slugify({ strict: true }) || "water"}-${foundry.utils.randomID(6)}.webp`, { type: "image/webp" });
   const { path } = (await Picker.upload("data", folder, file, {}, { notify: false })) || {};
   if ( !path ) throw new Error(say("Problem.NoUpload", { name }));
   return path;

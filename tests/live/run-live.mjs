@@ -317,12 +317,12 @@ try {
   await group("near and far", async () => {
     await look(10, 4, 5);
     await page.waitForTimeout(300);
-    const near = (await api("waters")).find(({ height }) => height > 200);
+    const near = await api("waters");
     const close = await moves({ river: [8.5, 3, 3, 2] }, "4 near");
     await look(10, 7.5, 80);
     await page.waitForTimeout(300);
     const far = await api("waters");
-    check("water far away is drawn with fewer pixels", far.every(one => near.height >= one.height * 2) && (close.river > 0.15), `${near.height} and ${far.map(one => one.height)} pixels high, ${words(close)}`);
+    check("water far away is drawn with fewer pixels", far.every(one => near.find(({ tile }) => tile === one.tile).height >= one.height * 2) && (close.river > 0.15), `${near.map(one => one.height)} and ${far.map(one => one.height)} pixels high, ${words(close)}`);
     await look(-60, -60, 10);
     const [one] = await api("waters");
     await page.waitForTimeout(300);
@@ -338,12 +338,14 @@ try {
       const doc = game.scenes.get(id).tiles.find(t => t.flags[MOD]?.name === "River");
       await doc.update({ locked: false });
       canvas.tiles.activate();
+      await new Promise(done => setTimeout(done, 500)); // Foundry draws its buttons for the layer.
       const { x, y } = doc.object.center;
       const hits = doc.object.mesh.containsCanvasPoint?.({ x, y: y - 300 }) ?? "not there";
       doc.object.control();
       const controlled = canvas.tiles.controlled.length;
       canvas.tiles.releaseAll();
       canvas.tokens.activate();
+      await new Promise(done => setTimeout(done, 500));
       await doc.update({ locked: true });
       return { hits, controlled };
     }, [MOD, river]);
@@ -379,7 +381,7 @@ try {
     await look(...WHOLE);
     const shares = await moves(SPOTS);
     const tiles = await waterTiles(back), old = await waterTiles(river);
-    check("the water goes along in a scene bundle", (shares.river > 0.05) && (tiles.length === 2) && (tiles[0].texture.src !== old[0].texture.src), `${words(shares)}, ${tiles[0]?.texture.src}`);
+    check("the water goes along in a scene bundle", (shares.river > 0.05) && (shares.bridge === 0) && (tiles.length === 2) && tiles.every(tile => !tile.texture.src.startsWith("files/")) && (tiles[0].texture.src !== old[0].texture.src), `${words(shares)}, ${tiles[0]?.texture.src}`);
     const plan = await api("read", back);
     check("and its plan can be read there", plan.water.map(({ name }) => name).join() === "River,Pond", JSON.stringify(plan).slice(0, 300));
   });
