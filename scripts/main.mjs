@@ -7,7 +7,7 @@
  */
 import { cutWater } from "./cut.mjs";
 import { findCurrent, followed } from "./flow.mjs";
-import { LOOKS, MOD, changeEntry, layPlan, readWater, sameCut, writeWater } from "./plan.mjs";
+import { LOOKS, MOD, fillIn, layPlan, readWater, sameCut, writeWater } from "./plan.mjs";
 import { clearWater, countWaters, drawWaters, hideWater, setMotion, showWater } from "./water.mjs";
 
 const say = (key, data) => game.i18n.format(`GSFW.${key}`, data);
@@ -138,7 +138,7 @@ async function upload(scene, { name, blob }) {
  * @param {Scene|string} scene
  * @param {object} plan                       See README.md. It only has to hold what should change.
  * @param {object} [options]
- * @param {boolean} [options.replace=false]   Take away the water that the plan doesn't mention?
+ * @param {boolean} [options.replace=false]   Is the plan all there is? Then what it doesn't mention goes, water and settings.
  * @param {boolean} [options.dryRun=false]    Only check it and say what would change?
  * @returns {Promise<object>}    { scene, saved, added, changed, removed, warnings, before }
  */
@@ -147,10 +147,7 @@ async function apply(scene, plan, { replace = false, dryRun = false } = {}) {
   if ( !Array.isArray(plan?.water) ) layPlan(plan); // It says what is wrong.
   if ( !dryRun && !(game.user.isGM && game.user.can("FILES_UPLOAD") && scene.canUserModify(game.user, "update")) ) throw new Error(say("Problem.NotAllowed"));
   const map = mapOf(scene), there = new Map(waterTiles(scene).map(tile => [tile.flags[MOD].name, tile]));
-  const water = plan.water.map(entry => {
-    const tile = there.get(entry?.name);
-    return tile && !entry.remove ? changeEntry(writeWater(tile.flags[MOD]), entry) : entry;
-  });
+  const water = fillIn(plan.water, new Map([...there].map(([name, tile]) => [name, tile.flags[MOD]])), replace);
   const laid = layPlan({ ...plan, water }, map.size), named = new Set(laid.map(({ name }) => name));
   const report = { scene: scene.name, saved: !dryRun, added: [], changed: [], removed: [], warnings: [], before: read(scene) };
   const gone = [...there].filter(([name]) => laid.some(one => one.remove && (one.name === name)) || (replace && !named.has(name)));

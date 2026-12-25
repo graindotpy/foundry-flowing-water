@@ -94,3 +94,12 @@ test("the noise is the same every time, and every shade is as common", () => {
   for ( let i = 0; i < noise.length; i += 4 ) counts[noise[i]]++;
   assert.ok(counts.every(count => count === (NOISE * NOISE) / 256));
 });
+
+test("water that leaves a pool gets faster bit by bit", () => {
+  const water = { size: [14, 8], outline: [[[0.5, 0.5], [13.5, 0.5], [13.5, 7.5], [0.5, 7.5]]], flow: [[[6, 4], [13.4, 4]]], open: [false, false, false, false] };
+  const { cols, cells, across, down } = findCurrent(water), row = Math.floor(4 * cells);
+  const speeds = Array.from({ length: Math.floor(10 * cells) }, (_, i) => { const at = (row * cols) + Math.floor(cells) + i; return Math.hypot(across[at], down[at]); });
+  const jump = Math.max(...speeds.slice(1).map((speed, i) => Math.abs(speed - speeds[i])));
+  assert.ok(jump < 0.2, `it jumps by ${jump}`);
+  assert.ok(Math.max(...speeds) > 0.6);
+});

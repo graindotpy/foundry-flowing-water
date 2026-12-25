@@ -60,7 +60,7 @@ edge of the map or where the line ends, keeps to its banks, and runs faster wher
 |---|---|
 | `help()` | This page. |
 | `read(scene)` | `{ scene, id, size, water }`, the plan of a scene, which `apply` takes back. |
-| `apply(scene, plan, { dryRun, replace })` | A plan only has to hold what should change. `null` takes a setting away. `replace` also takes away water that the plan doesn't mention. Gives `{ added, changed, removed, warnings, before }`. |
+| `apply(scene, plan, { dryRun, replace })` | A plan only has to hold what should change. `null` takes a setting away. With `replace` the plan is all there is: water and settings that it doesn't mention go. Gives `{ added, changed, removed, warnings, before }`. |
 | `look(across, down, squares)` | Moves the view: a spot, and how many squares from side to side. |
 
 `apply` lists everything that is wrong with a plan at once and then changes nothing.

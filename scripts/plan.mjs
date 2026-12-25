@@ -150,8 +150,20 @@ export function writeWater(saved) {
   };
 }
 
-/** Do two pieces of water need the same picture? */
-export const sameCut = (one, other) => ["at", "size", "outline", "over", "pick"].every(key => JSON.stringify(one?.[key]) === JSON.stringify(other?.[key]));
+/** Do two pieces of water need the same picture? Foundry can keep a flag that was taken away as null. */
+export const sameCut = (one, other) => ["at", "size", "outline", "over", "pick"].every(key => JSON.stringify(one?.[key] ?? null) === JSON.stringify(other?.[key] ?? null));
+
+/**
+ * The entries of a plan, filled in with what is on the scene already. With replace the plan is all there is, so nothing is.
+ * @param {object[]} entries
+ * @param {Map<string, object>} there    What is saved of the water on the scene, by its name
+ */
+export function fillIn(entries, there, replace = false) {
+  return entries.map(entry => {
+    const old = (replace || entry?.remove) ? null : writeWater(there.get(entry?.name));
+    return old ? changeEntry(old, entry) : entry;
+  });
+}
 
 /** Put the changes of a plan into an entry that is there already. A new shape takes the place of the old one, and null takes a setting away. */
 export function changeEntry(old, change) {

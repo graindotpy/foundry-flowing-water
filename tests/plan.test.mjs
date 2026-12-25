@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PlanError, changeEntry, layPlan, layWater, readWater, sameCut, writeWater } from "../scripts/plan.mjs";
+import { PlanError, changeEntry, fillIn, layPlan, layWater, readWater, sameCut, writeWater } from "../scripts/plan.mjs";
 
 const river = { name: "River", outline: [[-1, 4], [12, 4], [12, 6], [-1, 6]], flow: [[0, 5], [10, 5]], speed: 1.5 };
 
@@ -47,6 +47,17 @@ test("a change only touches what it mentions", () => {
   assert.equal(moved.flow, undefined);
   assert.equal(changeEntry(old, { name: "River", flow: null }).flow, undefined);
   assert.ok(!sameCut(layWater(moved, [10, 8]).water, was));
+});
+
+test("what a scene had before can be put back, also without what was added since", () => {
+  const pond = { name: "P", box: [1, 1, 5, 5] }, was = layWater(pond, [10, 8]).water, before = [writeWater(was)];
+  const [changed] = fillIn([{ name: "P", flow: 90, rocks: [3, 3, 0.5], over: [[2, 2], [3, 2], [3, 3]] }], new Map([["P", was]]));
+  const now = layWater(changed, [10, 8]).water;
+  assert.deepEqual([now.flow, now.rocks.length, now.over.length], [90, 1, 1]);
+  assert.deepEqual(layWater(fillIn(before, new Map([["P", now]]), true)[0], [10, 8]).water, was);
+  // Foundry keeps what was taken away as null.
+  assert.ok(sameCut(was, { ...was, over: null, pick: null }));
+  assert.deepEqual(writeWater({ ...was, over: null, pick: null }), before[0]);
 });
 
 test("flags that make no sense are left alone or put right", () => {

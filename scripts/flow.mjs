@@ -28,6 +28,9 @@ const MOST_CELLS = 60_000;
 /** The highest speed that fits in the sheet, where 1 is the usual speed of this water. */
 export const FASTEST = 2.5;
 
+/** Water below this speed counts as still, and this much faster can it be for every square further away from there. */
+const CALM = 0.08, GAINS = 0.5;
+
 /** The furthest distance from a bank that fits in the sheet, in squares. */
 export const FURTHEST = 2;
 
@@ -254,6 +257,15 @@ export function findCurrent(water) {
     const factor = Math.min(FASTEST, speed ** 0.6) / speed / usual;
     across[i] *= factor;
     down[i] *= factor;
+  }
+  // Where a line starts in the middle of a pool, water that stands still would turn into a river from one spot to the next. So
+  // it gets faster bit by bit from there.
+  const calm = distanceTo(wet.map((value, i) => (value && (Math.hypot(across[i], down[i]) < CALM)) ? 1 : 0), cols, rows);
+  for ( let i = 0; i < count; i++ ) {
+    const speed = Math.hypot(across[i], down[i]), most = CALM + (GAINS * calm[i] / cells);
+    if ( speed <= most ) continue;
+    across[i] *= most / speed;
+    down[i] *= most / speed;
   }
   spread(current, wet);
   return current;

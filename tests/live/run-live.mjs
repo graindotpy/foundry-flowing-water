@@ -266,6 +266,11 @@ try {
     check("replace takes the rest away", (report.removed.join() === "Pond") && ((await waterTiles(river)).length === 1), report.removed.join());
     await api("apply", river, report.before, { replace: true });
     check("and what it was before can be put back", (await waterTiles(river)).length === 2);
+    await api("apply", river, { water: [{ name: "Pond", flow: 90, over: [[3, 10], [4, 10], [4, 11]] }] });
+    const added = (await waterTiles(river)).find(tile => tile.flags[MOD].name === "Pond").flags[MOD];
+    await api("apply", river, report.before, { replace: true });
+    const undone = (await waterTiles(river)).find(tile => tile.flags[MOD].name === "Pond").flags[MOD], quiet = await api("apply", river, report.before);
+    check("also settings that were added since", (added.flow === 90) && (added.over?.length === 1) && (undone.flow === null) && !undone.over && !quiet.changed.length, JSON.stringify([undone.flow, undone.over, quiet.changed]));
     const wrong = [await refused(river, { water: [{ name: "River", speed: 50 }] }), await refused("GSFW nowhere", { water: [] }), await refused(river, {})];
     check("mistakes are refused in plain words", /speed goes from/.test(wrong[0]) && /no scene called/.test(wrong[1]) && !wrong.includes("nothing was refused"), wrong.join(" | "));
     const { warnings } = await api("apply", river, { water: [{ name: "Beach", box: [14, 2, 3, 3], flow: 90 }, { name: "Bridge", box: [7, 6, 6, 3], flow: 180 }] }, { dryRun: true });
